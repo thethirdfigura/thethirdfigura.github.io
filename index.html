@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gym Conversion Model — Dinr Corporation</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #0E1117;
+    --surface: #161B27;
+    --surface2: #1D2333;
+    --border: #2A3147;
+    --text: #CDD6F4;
+    --muted: #7480A0;
+    --gold: #F0B429;
+    --gold-dim: rgba(240,180,41,0.1);
+    --red: #F28B82;
+    --red-dim: rgba(242,139,130,0.1);
+    --green: #81C995;
+    --green-dim: rgba(129,201,149,0.1);
+    --amber: #FFCB6B;
+    --amber-dim: rgba(255,203,107,0.1);
+    --blue: #82AAFF;
+    --blue-dim: rgba(130,170,255,0.1);
+    --teal: #89DDFF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 300;
+    font-size: 13px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 16px; }
+  .corp-mark { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: var(--gold); letter-spacing: 0.06em; }
+  .divider-v { width: 1px; height: 18px; background: var(--border); }
+  .doc-title { font-size: 11px; color: var(--muted); letter-spacing: 0.04em; }
+  .status-pill { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.12em; padding: 3px 10px; border-radius: 2px; }
+  .pill-ok { background: var(--green-dim); color: var(--green); border: 1px solid rgba(129,201,149,0.2); }
+  .pill-warn { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(255,203,107,0.2); }
+  .pill-danger { background: var(--red-dim); color: var(--red); border: 1px solid rgba(242,139,130,0.2); }
+
+  /* LAYOUT */
+  .page { max-width: 1200px; margin: 0 auto; padding: 32px 32px 80px; }
+  .two-col { display: grid; grid-template-columns: 340px 1fr; gap: 24px; align-items: start; }
+
+  /* SECTION LABEL */
+  .sec-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* INPUT PANEL */
+  .input-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px;
+    position: sticky;
+    top: 64px;
+  }
+
+  .input-group { margin-bottom: 18px; }
+  .input-group:last-child { margin-bottom: 0; }
+  .input-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .input-label .val {
+    font-weight: 500;
+    color: var(--gold);
+    font-size: 11px;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--gold);
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+  input[type="range"]::-moz-range-thumb {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--gold);
+    cursor: pointer;
+    border: none;
+  }
+
+  .input-divider {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 20px 0 14px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* RIGHT PANEL */
+  .right-panel { min-width: 0; }
+
+  /* METRICS */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 12px 14px;
+  }
+  .metric .mlabel {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .metric .mval {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1;
+  }
+  .metric .mval.ok { color: var(--green); }
+  .metric .mval.warn { color: var(--amber); }
+  .metric .mval.danger { color: var(--red); }
+  .metric .msub {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  /* STATUS BOX */
+  .status-box {
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    font-size: 12px;
+    line-height: 1.65;
+    border-left: 3px solid transparent;
+  }
+  .status-box.ok { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+  .status-box.warn { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
+  .status-box.danger { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+  .status-box .shead {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  /* CHART */
+  .chart-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .chart-legend {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 14px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 24px; height: 2px; border-radius: 1px; }
+  .legend-dot.solid { background: var(--green); }
+  .legend-dot.dashed { background: var(--border); border-top: 2px dashed var(--muted); height: 0; }
+
+  /* PHASES */
+  .phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+  .phase {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 14px;
+    border-top: 2px solid var(--border);
+  }
+  .phase-1 { border-top-color: var(--muted); }
+  .phase-2 { border-top-color: var(--amber); }
+  .phase-3 { border-top-color: var(--green); }
+  .phase-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    opacity: 0.15;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .phase-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .phase-desc { font-size: 11px; color: var(--muted); line-height: 1.55; }
+
+  /* PERMITS */
+  .permits { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 20px; }
+  .permit {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 12px 14px;
+  }
+  .permit-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--teal);
+    margin-bottom: 4px;
+    letter-spacing: 0.04em;
+  }
+  .permit-desc { font-size: 11px; color: var(--muted); line-height: 1.55; }
+  .permit-complexity {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    margin-top: 6px;
+  }
+  .c-low { background: var(--green-dim); color: var(--green); }
+  .c-med { background: var(--amber-dim); color: var(--amber); }
+  .c-high { background: var(--red-dim); color: var(--red); }
+
+  /* CLASSPASS NOTE */
+  .classpass-note {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--blue);
+    padding: 14px 16px;
+    margin-bottom: 20px;
+  }
+  .classpass-note .cn-head {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--blue);
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .classpass-note p { font-size: 12px; color: var(--muted); line-height: 1.65; }
+
+  /* FOOTER */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 16px 32px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-align: center;
+  }
+
+  @media (max-width: 900px) {
+    .two-col { grid-template-columns: 1fr; }
+    .input-panel { position: static; }
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    .phases { grid-template-columns: 1fr; }
+    .permits { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="corp-mark">DINR</div>
+    <div class="divider-v"></div>
+    <div class="doc-title">Gym → Wellness Conversion Model — Internal Research Tool</div>
+  </div>
+  <div class="status-pill pill-ok" id="top-status">VIABLE</div>
+</div>
+
+<div class="page">
+  <div class="two-col">
+
+    <!-- INPUT PANEL -->
+    <div class="input-panel">
+      <div class="sec-label">Facility inputs</div>
+
+      <div class="input-group">
+        <div class="input-label">Current annual revenue <span class="val" id="rev-out">$300,000</span></div>
+        <input type="range" min="100000" max="800000" step="10000" value="300000" id="rev" oninput="calc()">
+      </div>
+      <div class="input-group">
+        <div class="input-label">Current members <span class="val" id="members-out">500</span></div>
+        <input type="range" min="100" max="1200" step="25" value="500" id="members" oninput="calc()">
+      </div>
+      <div class="input-group">
+        <div class="input-label">Monthly rent <span class="val" id="rent-out">$8,000</span></div>
+        <input type="range" min="3000" max="25000" step="500" value="8000" id="rent" oninput="calc()">
+      </div>
+      <div class="input-group">
+        <div class="input-label">Equipment resale value <span class="val" id="equip-out">$75,000</span></div>
+        <input type="range" min="20000" max="200000" step="5000" value="75000" id="equip" oninput="calc()">
+      </div>
+      <div class="input-group">
+        <div class="input-label">% equipment to sell <span class="val" id="pct-out">40%</span></div>
+        <input type="range" min="10" max="80" step="5" value="40" id="pct" oninput="calc()">
+      </div>
+
+      <div class="input-divider">Conversion assumptions</div>
+
+      <div class="input-group">
+        <div class="input-label">Wellness uplift / member / mo <span class="val" id="uplift-out">$50</span></div>
+        <input type="range" min="20" max="120" step="5" value="50" id="uplift" oninput="calc()">
+      </div>
+      <div class="input-group">
+        <div class="input-label">Member churn during transition <span class="val" id="churn-out">20%</span></div>
+        <input type="range" min="5" max="45" step="5" value="20" id="churn" oninput="calc()">
+      </div>
+      <div class="input-group">
+        <div class="input-label">Months to full recovery <span class="val" id="recovery-out">9</span></div>
+        <input type="range" min="3" max="18" step="1" value="9" id="recovery" oninput="calc()">
+      </div>
+
+      <div class="input-divider">Buildout costs</div>
+
+      <div class="input-group">
+        <div class="input-label">Sauna installation <span class="val" id="sauna-out">$22,000</span></div>
+        <input type="range" min="10000" max="60000" step="2500" value="22000" id="sauna" oninput="calc()">
+      </div>
+      <div class="input-group">
+        <div class="input-label">Cold plunge installation <span class="val" id="cold-out">$12,000</span></div>
+        <input type="range" min="5000" max="30000" step="2500" value="12000" id="cold" oninput="calc()">
+      </div>
+      <div class="input-group">
+        <div class="input-label">Float tank (optional) <span class="val" id="float-out">$0</span></div>
+        <input type="range" min="0" max="50000" step="5000" value="0" id="float" oninput="calc()">
+      </div>
+      <div class="input-group">
+        <div class="input-label">Red light / infrared <span class="val" id="redlight-out">$6,000</span></div>
+        <input type="range" min="0" max="20000" step="2000" value="6000" id="redlight" oninput="calc()">
+      </div>
+      <div class="input-group">
+        <div class="input-label">Permits / electrical / plumbing <span class="val" id="permits-out">$15,000</span></div>
+        <input type="range" min="5000" max="40000" step="2500" value="15000" id="permits" oninput="calc()">
+      </div>
+      <div class="input-group">
+        <div class="input-label">Brand / signage / digital <span class="val" id="brand-out">$8,000</span></div>
+        <input type="range" min="2000" max="20000" step="1000" value="8000" id="brand" oninput="calc()">
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+
+      <div class="sec-label">Summary metrics</div>
+      <div class="metrics-grid" id="metrics"></div>
+
+      <div id="status-box"></div>
+
+      <div class="sec-label">Revenue through transition — monthly projection</div>
+      <div class="chart-wrap">
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot solid"></div><span>Projected monthly revenue</span></div>
+          <div class="legend-item"><div class="legend-dot dashed"></div><span>Pre-conversion baseline</span></div>
+        </div>
+        <div style="position: relative; width: 100%; height: 260px;">
+          <canvas id="chart" role="img" aria-label="Monthly revenue chart showing conversion trough and recovery to wellness-repositioned steady state"></canvas>
+        </div>
+      </div>
+
+      <div class="sec-label">Staged conversion phases</div>
+      <div class="phases">
+        <div class="phase phase-1">
+          <div class="phase-num">01</div>
+          <div class="phase-title">Acquire &amp; stabilize</div>
+          <div class="phase-desc">Close acquisition. Do not touch equipment. Qualify lease terms and confirm SDE with Larry-type COO intel. Months 1–2.</div>
+        </div>
+        <div class="phase phase-2">
+          <div class="phase-num">02</div>
+          <div class="phase-title">Partial conversion</div>
+          <div class="phase-desc">Sell selected equipment. Install sauna + cold plunge. Introduce tiered membership pricing. Add ClassPass for capacity fill. Months 3–6.</div>
+        </div>
+        <div class="phase phase-3">
+          <div class="phase-num">03</div>
+          <div class="phase-title">Full repositioning</div>
+          <div class="phase-desc">Remaining wellness infrastructure. Full brand rollout. New member acquisition campaign. Platform cohesion across all locations. Month 7+.</div>
+        </div>
+      </div>
+
+      <div class="sec-label">Permit &amp; licensing reality check</div>
+      <div class="permits">
+        <div class="permit">
+          <div class="permit-name">Sauna — commercial</div>
+          <div class="permit-desc">Building permit + electrical upgrade (240V). Health dept inspection required in most states. 4–8 week lead time typical.</div>
+          <div class="permit-complexity c-med">Moderate</div>
+        </div>
+        <div class="permit">
+          <div class="permit-name">Cold plunge — commercial</div>
+          <div class="permit-desc">Plumbing permit. Water heater / chiller electrical. Some states require pool or spa license. 3–6 weeks typical.</div>
+          <div class="permit-complexity c-med">Moderate</div>
+        </div>
+        <div class="permit">
+          <div class="permit-name">Float tank</div>
+          <div class="permit-desc">Most complex. Health dept permit, water chemistry compliance, ventilation requirements. 6–12 week lead time. Some markets have no clear permit pathway — you pioneer the paperwork.</div>
+          <div class="permit-complexity c-high">High complexity</div>
+        </div>
+        <div class="permit">
+          <div class="permit-name">Red light / infrared</div>
+          <div class="permit-desc">Lowest complexity. Standard electrical permit only. FDA Class II device registration for commercial use. 2–4 weeks.</div>
+          <div class="permit-complexity c-low">Low complexity</div>
+        </div>
+      </div>
+
+      <div class="classpass-note">
+        <div class="cn-head">ClassPass — integration timing</div>
+        <p>ClassPass explicitly states it works best for facilities with existing direct demand, not as a rescue mechanism for distressed operators. The correct sequencing is: stabilize the facility first (Phase 1), add wellness infrastructure (Phase 2), then list on ClassPass to fill excess capacity. Average per-visit payout: $10–$22 for a typical U.S. boutique studio. Studios on ClassPass saw 9.9% booking growth vs. 1.6% decline for non-participants in Jan 2025. Use SmartSpot to protect direct member inventory — only excess capacity goes to ClassPass.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  DINR CORPORATION — INTERNAL RESEARCH TOOL — GYM CONVERSION MODEL — Q2 2026 — NOT FOR DISTRIBUTION
+</div>
+
+<script>
+let chartInst = null;
+
+function fmt(n) { return '$' + Math.round(n).toLocaleString(); }
+
+function calc() {
+  const rev      = +document.getElementById('rev').value;
+  const members  = +document.getElementById('members').value;
+  const rent     = +document.getElementById('rent').value;
+  const equipVal = +document.getElementById('equip').value;
+  const pct      = +document.getElementById('pct').value / 100;
+  const uplift   = +document.getElementById('uplift').value;
+  const churnPct = +document.getElementById('churn').value / 100;
+  const recMo    = +document.getElementById('recovery').value;
+  const sauna    = +document.getElementById('sauna').value;
+  const cold     = +document.getElementById('cold').value;
+  const floatT   = +document.getElementById('float').value;
+  const redlight = +document.getElementById('redlight').value;
+  const permits  = +document.getElementById('permits').value;
+  const brand    = +document.getElementById('brand').value;
+
+  document.getElementById('rev-out').textContent      = fmt(rev);
+  document.getElementById('members-out').textContent  = members;
+  document.getElementById('rent-out').textContent     = fmt(rent);
+  document.getElementById('equip-out').textContent    = fmt(equipVal);
+  document.getElementById('pct-out').textContent      = Math.round(pct*100) + '%';
+  document.getElementById('uplift-out').textContent   = fmt(uplift);
+  document.getElementById('churn-out').textContent    = Math.round(churnPct*100) + '%';
+  document.getElementById('recovery-out').textContent = recMo;
+  document.getElementById('sauna-out').textContent    = fmt(sauna);
+  document.getElementById('cold-out').textContent     = fmt(cold);
+  document.getElementById('float-out').textContent    = fmt(floatT);
+  document.getElementById('redlight-out').textContent = fmt(redlight);
+  document.getElementById('permits-out').textContent  = fmt(permits);
+  document.getElementById('brand-out').textContent    = fmt(brand);
+
+  const totalBuildout    = sauna + cold + floatT + redlight + permits + brand;
+  const equipProceeds    = equipVal * pct;
+  const netCost          = Math.max(0, totalBuildout - equipProceeds);
+  const monthlyRev       = rev / 12;
+  const membersLost      = Math.round(members * churnPct);
+  const membersRetained  = members - membersLost;
+  const avgFee           = monthlyRev / members;
+  const troughMo         = membersRetained * avgFee;
+  const steadyMo         = membersRetained * (avgFee + uplift);
+  const annualSteady     = steadyMo * 12;
+  const annualTrough     = troughMo * 12;
+  const rentRatePre      = (rent * 12) / rev * 100;
+  const rentRatePost     = (rent * 12) / annualSteady * 100;
+  const gapTotal         = (monthlyRev - troughMo) * (recMo / 2);
+  const payback          = (steadyMo - monthlyRev) > 0 ? netCost / (steadyMo - monthlyRev) : 999;
+  const revenueUplift    = annualSteady - rev;
+
+  const dangerous = gapTotal > rev * 0.3 || rentRatePost > 25;
+  const viable    = annualSteady > rev && netCost < equipProceeds * 2 && rentRatePost < 22;
+
+  const classify = (val, okThresh, warnThresh, invert) => {
+    if (invert) {
+      if (val <= okThresh) return 'ok';
+      if (val <= warnThresh) return 'warn';
+      return 'danger';
+    } else {
+      if (val >= okThresh) return 'ok';
+      if (val >= warnThresh) return 'warn';
+      return 'danger';
+    }
+  };
+
+  document.getElementById('metrics').innerHTML = `
+    <div class="metric">
+      <div class="mlabel">Total buildout cost</div>
+      <div class="mval">${fmt(totalBuildout)}</div>
+      <div class="msub">All wellness infrastructure</div>
+    </div>
+    <div class="metric">
+      <div class="mlabel">Equipment proceeds</div>
+      <div class="mval ok">${fmt(equipProceeds)}</div>
+      <div class="msub">${Math.round(pct*100)}% of resale value</div>
+    </div>
+    <div class="metric">
+      <div class="mlabel">Net cash needed</div>
+      <div class="mval ${netCost < 15000 ? 'ok' : netCost < 40000 ? 'warn' : 'danger'}">${fmt(netCost)}</div>
+      <div class="msub">After equipment sale</div>
+    </div>
+    <div class="metric">
+      <div class="mlabel">Revenue at trough</div>
+      <div class="mval warn">${fmt(annualTrough)}</div>
+      <div class="msub">Annual, during transition</div>
+    </div>
+    <div class="metric">
+      <div class="mlabel">Steady-state revenue</div>
+      <div class="mval ok">${fmt(annualSteady)}</div>
+      <div class="msub">Annual post-conversion</div>
+    </div>
+    <div class="metric">
+      <div class="mlabel">Revenue uplift</div>
+      <div class="mval ${revenueUplift > 0 ? 'ok' : 'danger'}">${revenueUplift >= 0 ? '+' : ''}${fmt(revenueUplift)}</div>
+      <div class="msub">vs. current baseline</div>
+    </div>
+    <div class="metric">
+      <div class="mlabel">Total transition gap</div>
+      <div class="mval ${gapTotal < rev*0.15 ? 'ok' : gapTotal < rev*0.3 ? 'warn' : 'danger'}">${fmt(gapTotal)}</div>
+      <div class="msub">Revenue at risk during changeover</div>
+    </div>
+    <div class="metric">
+      <div class="mlabel">Rent / revenue (pre)</div>
+      <div class="mval ${rentRatePre < 15 ? 'ok' : rentRatePre < 20 ? 'warn' : 'danger'}">${Math.round(rentRatePre)}%</div>
+      <div class="msub">Target: below 15–20%</div>
+    </div>
+    <div class="metric">
+      <div class="mlabel">Rent / revenue (post)</div>
+      <div class="mval ${rentRatePost < 15 ? 'ok' : rentRatePost < 22 ? 'warn' : 'danger'}">${Math.round(rentRatePost)}%</div>
+      <div class="msub">Must stay below 20%</div>
+    </div>
+    <div class="metric">
+      <div class="mlabel">Payback on net cost</div>
+      <div class="mval ${payback < 12 ? 'ok' : payback < 24 ? 'warn' : 'danger'}">${payback < 999 ? Math.round(payback) + ' mo' : 'N/A'}</div>
+      <div class="msub">Months to recover investment</div>
+    </div>
+    <div class="metric">
+      <div class="mlabel">Members retained</div>
+      <div class="mval ${membersRetained/members > 0.8 ? 'ok' : membersRetained/members > 0.65 ? 'warn' : 'danger'}">${membersRetained}</div>
+      <div class="msub">of ${members} current members</div>
+    </div>
+    <div class="metric">
+      <div class="mlabel">New monthly fee</div>
+      <div class="mval ok">${fmt(avgFee + uplift)}</div>
+      <div class="msub">vs. ${fmt(avgFee)} current</div>
+    </div>
+  `;
+
+  const sb = document.getElementById('status-box');
+  if (dangerous) {
+    document.getElementById('top-status').textContent = 'WARNING';
+    document.getElementById('top-status').className = 'status-pill pill-warn';
+    sb.innerHTML = `<div class="status-box warn"><div class="shead">Warning — marginal or high-risk</div>The transition gap represents more than 30% of current annual revenue, or post-conversion rent exceeds 25% of revenue. This facility needs bridge capital or a slower staged conversion. Consider reducing buildout scope, increasing the wellness membership uplift, or negotiating a rent abatement with the landlord before committing to conversion.</div>`;
+  } else if (viable) {
+    document.getElementById('top-status').textContent = 'VIABLE';
+    document.getElementById('top-status').className = 'status-pill pill-ok';
+    sb.innerHTML = `<div class="status-box ok"><div class="shead">Viable conversion</div>Equipment proceeds cover or nearly cover the net buildout cost. Steady-state revenue exceeds current baseline. Rent-to-revenue ratio stays within acceptable range post-conversion. The primary risk is execution timing — the transition gap requires ${recMo} months of operational runway.</div>`;
+  } else {
+    document.getElementById('top-status').textContent = 'REVIEW';
+    document.getElementById('top-status').className = 'status-pill pill-warn';
+    sb.innerHTML = `<div class="status-box warn"><div class="shead">Marginal — review assumptions</div>Equipment proceeds do not fully cover buildout costs and the revenue uplift is modest at current churn and pricing assumptions. Consider reducing float tank or permits scope, increasing the wellness membership price point, or validating member retention assumptions before committing.</div>`;
+  }
+
+  const months = 18;
+  const labels = [];
+  const projData = [];
+  const baseData = [];
+  for (let i = 0; i <= months; i++) {
+    labels.push('M' + i);
+    baseData.push(Math.round(monthlyRev));
+    if (i <= 2) {
+      projData.push(Math.round(monthlyRev));
+    } else if (i <= recMo) {
+      const prog = (i - 2) / Math.max(1, recMo - 2);
+      const eased = prog < 0.5 ? 2*prog*prog : 1 - Math.pow(-2*prog+2,2)/2;
+      const val = troughMo + (steadyMo - troughMo) * eased;
+      const dip = i <= 4 ? Math.min(val, troughMo * (0.92 + 0.04*i)) : val;
+      projData.push(Math.round(Math.max(troughMo * 0.88, dip)));
+    } else {
+      projData.push(Math.round(steadyMo));
+    }
+  }
+
+  if (chartInst) { chartInst.destroy(); chartInst = null; }
+  chartInst = new Chart(document.getElementById('chart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Projected',
+          data: projData,
+          borderColor: '#81C995',
+          backgroundColor: 'rgba(129,201,149,0.06)',
+          borderWidth: 2,
+          pointRadius: 2,
+          pointBackgroundColor: '#81C995',
+          fill: true,
+          tension: 0.4
+        },
+        {
+          label: 'Baseline',
+          data: baseData,
+          borderColor: '#3A4560',
+          borderWidth: 1.5,
+          borderDash: [5, 4],
+          pointRadius: 0,
+          fill: false
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1D2333',
+          borderColor: '#2A3147',
+          borderWidth: 1,
+          titleColor: '#CDD6F4',
+          bodyColor: '#7480A0',
+          titleFont: { family: 'IBM Plex Mono', size: 10 },
+          bodyFont: { family: 'IBM Plex Mono', size: 10 },
+          callbacks: {
+            label: ctx => ' ' + ctx.dataset.label + ': $' + ctx.parsed.y.toLocaleString()
+          }
+        }
+      },
+      scales: {
+        y: {
+          ticks: {
+            callback: v => '$' + Math.round(v/1000) + 'K',
+            font: { family: 'IBM Plex Mono', size: 10 },
+            color: '#7480A0'
+          },
+          grid: { color: 'rgba(42,49,71,0.8)' },
+          border: { color: '#2A3147' }
+        },
+        x: {
+          ticks: {
+            font: { family: 'IBM Plex Mono', size: 10 },
+            color: '#7480A0',
+            autoSkip: true,
+            maxTicksLimit: 12
+          },
+          grid: { display: false },
+          border: { color: '#2A3147' }
+        }
+      }
+    }
+  });
+}
+
+calc();
+</script>
+</body>
+</html>
